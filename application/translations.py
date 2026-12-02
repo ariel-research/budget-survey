@@ -823,6 +823,10 @@ TRANSLATIONS: Dict[str, Dict[str, Dict[str, str]]] = {
             "he": "עקביות",
             "en": "Consistency",
         },
+        "direct_issue_symmetry_consistency_note": {
+        "he": "קבוצה נחשבת עקבית אם המשתתף בחר באותה חלופה (A או B) בכל שלוש הרוטציות של הסטיות בין שלושת הנושאים בעלי ההקצאה האידיאלית הזהה.",
+        "en": "A group is consistent when the participant chooses the same alternative (A or B) in all three rotations of the deviations across the three issues with identical ideal allocations.",
+        },
         "group": {
             "he": "קבוצה",
             "en": "Group",

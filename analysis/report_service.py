@@ -19,6 +19,7 @@ from analysis.logic.stats_calculators import (
     calculate_triangle_inequality_metrics,
     deduce_rankings,
     extract_extreme_vector_preferences,
+    calculate_direct_issue_symmetry_group_consistency,
 )
 from analysis.presentation.html_renderers import (
     generate_aggregated_percentile_breakdown as _generate_aggregated_percentile_breakdown,
@@ -283,6 +284,12 @@ def render_detailed_user_choices(
             # Component Symmetry Test (Cyclic Shift)
             elif current_strategy_name == "component_symmetry_test":
                 consistencies = calculate_cyclic_shift_group_consistency(choices)
+                stats["group_consistency"] = consistencies.get("overall", 0.0)
+                
+            elif current_strategy_name == "direct_issue_symmetry_test":
+                consistencies = calculate_direct_issue_symmetry_group_consistency(
+                    choices
+                )
                 stats["group_consistency"] = consistencies.get("overall", 0.0)
 
             # Preference Ranking Survey

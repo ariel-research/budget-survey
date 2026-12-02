@@ -765,6 +765,93 @@ def calculate_cyclic_shift_group_consistency(choices: List[Dict]) -> Dict[str, f
 
     return group_consistencies
 
+def calculate_direct_issue_symmetry_group_consistency(
+    choices: List[Dict],
+) -> Dict[str, float]:
+    """
+    Calculate consistency across the three rotations
+    in each group of the Direct Issue Symmetry survey.
+
+    A group is consistent if the participant chooses
+    the same semantic option (A or B) in all three rotations.
+
+    Returns:
+        Consistency for each group and overall consistency.
+    """
+
+    groups = {i: {} for i in range(1, 5)}
+
+    for choice in choices or []:
+        metadata = choice.get("generation_metadata")
+
+        if isinstance(metadata, str):
+            try:
+                metadata = json.loads(metadata)
+            except (json.JSONDecodeError, TypeError):
+                continue
+
+        if not isinstance(metadata, dict):
+            continue
+
+        if metadata.get("pair_type") != "direct_issue_symmetry":
+            continue
+
+        try:
+            group_number = int(metadata.get("group_number"))
+            rotation = int(metadata.get("rotation"))
+            user_choice = int(choice.get("user_choice"))
+        except (TypeError, ValueError):
+            continue
+
+        if group_number not in groups:
+            continue
+
+        if rotation not in (0, 1, 2):
+            continue
+
+        if user_choice not in (1, 2):
+            continue
+
+        groups[group_number][rotation] = user_choice
+
+    result = {}
+    consistent_groups = 0
+    groups_with_data = 0
+    complete_groups = 0
+
+    for group_number, rotations in groups.items():
+
+        group_key = f"group_{group_number}"
+
+        if not rotations:
+            result[group_key] = 0.0
+            continue
+
+        groups_with_data += 1
+
+        if set(rotations) != {0, 1, 2}:
+            result[group_key] = 0.0
+            continue
+
+        complete_groups += 1
+
+        if len(set(rotations.values())) == 1:
+            result[group_key] = 100.0
+            consistent_groups += 1
+        else:
+            result[group_key] = 0.0
+
+    result["overall"] = (
+        round(consistent_groups / groups_with_data * 100, 1)
+        if groups_with_data else 0.0
+    )
+
+    result["consistent_groups"] = float(consistent_groups)
+    result["groups_with_data"] = float(groups_with_data)
+    result["complete_groups"] = float(complete_groups)
+
+    return result
+
 
 def calculate_linear_symmetry_group_consistency(
     choices: List[Dict],
@@ -1646,3 +1733,4 @@ def calculate_identity_asymmetry_metrics(choices: List[Dict]) -> Dict:
         "total_questions": total_questions,
         "wins": wins,
     }
+

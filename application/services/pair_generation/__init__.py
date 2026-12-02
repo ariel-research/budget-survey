@@ -11,6 +11,7 @@ from .MDSP_new import MultiDimensionalSinglePeakedNewStrategy
 from .multi_dimensional_single_peaked import MultiDimensionalSinglePeakedStrategy
 from .optimization_metrics_vector import OptimizationMetricsStrategy
 from .preference_ranking_survey import PreferenceRankingSurveyStrategy
+from .issue_symmetry_3_identical_issue import DirectIssueSymmetryStrategy
 from .rank_strategies import (
     CosineSimilarityVsKLRankStrategy,
     CosineSimilarityVsL1RankStrategy,
@@ -61,6 +62,7 @@ StrategyRegistry.register(AsymmetricLossDistributionStrategy)
 StrategyRegistry.register(DynamicTemporalPreferenceStrategy)
 StrategyRegistry.register(TriangleInequalityStrategy)
 StrategyRegistry.register(IdentityAsymmetryStrategy)
+StrategyRegistry.register(DirectIssueSymmetryStrategy)
 
 __all__ = [
     "PairGenerationStrategy",
@@ -92,4 +94,5 @@ __all__ = [
     "DynamicTemporalPreferenceStrategy",
     "TriangleInequalityStrategy",
     "IdentityAsymmetryStrategy",
+    "DirectIssueSymmetryStrategy",
 ]

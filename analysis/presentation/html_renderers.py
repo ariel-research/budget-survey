@@ -11,6 +11,7 @@ from typing import Dict, List, Optional, Tuple
 from analysis.logic.stats_calculators import (
     calculate_choice_statistics,
     calculate_cyclic_shift_group_consistency,
+    calculate_direct_issue_symmetry_group_consistency,
     calculate_dynamic_temporal_metrics,
     calculate_final_consistency_score,
     calculate_linear_symmetry_group_consistency,
@@ -20,6 +21,7 @@ from analysis.logic.stats_calculators import (
     deduce_rankings,
     extract_extreme_vector_preferences,
     generate_single_user_asymmetric_matrix_data,
+
 )
 from analysis.transitivity_analyzer import TransitivityAnalyzer
 from analysis.utils import is_sum_optimized
@@ -632,6 +634,11 @@ def generate_survey_choices_html(
     # Special handling for component_symmetry_test strategy
     elif strategy_name == "component_symmetry_test":
         consistency_table = _generate_cyclic_shift_consistency_table(choices)
+        if consistency_table:
+            html_parts.append(consistency_table)
+    # Direct Issue Symmetry
+    elif strategy_name == "direct_issue_symmetry_test":
+        consistency_table = _generate_direct_issue_symmetry_consistency_table(choices)
         if consistency_table:
             html_parts.append(consistency_table)
 
@@ -2010,7 +2017,7 @@ def generate_overall_statistics_table(
     note = get_translation("based_on_responses", "answers", x=len(summaries))
 
     # Simplified table for component_symmetry_test and sign_symmetry_test strategies
-    if strategy_name in ["component_symmetry_test", "sign_symmetry_test"]:
+    if strategy_name in ["component_symmetry_test", "sign_symmetry_test", "direct_issue_symmetry_test",]:
         # Calculate average consistency rate across all users
         total_consistency = 0
         valid_summaries = 0
@@ -2023,6 +2030,8 @@ def generate_overall_statistics_table(
                     consistencies = calculate_cyclic_shift_group_consistency(choices)
                 elif strategy_name == "sign_symmetry_test":
                     consistencies = calculate_linear_symmetry_group_consistency(choices)
+                elif strategy_name == "direct_issue_symmetry_test":
+                    consistencies = calculate_direct_issue_symmetry_group_consistency(choices)
                 else:
                     continue
 
@@ -2793,7 +2802,107 @@ def _generate_cyclic_shift_consistency_table(choices: List[Dict]) -> str:
     except Exception as e:
         logger.error(f"Error generating cyclic shift consistency table: {str(e)}")
         return ""
+def _generate_direct_issue_symmetry_consistency_table(
+    choices: List[Dict],
+) -> str:
+    """Render group-level consistency for direct Issue Symmetry."""
 
+    try:
+        consistency_data = (
+            calculate_direct_issue_symmetry_group_consistency(choices)
+        )
+
+        if not consistency_data:
+            return ""
+
+        group_label = get_translation("group", "answers")
+        consistency_label = get_translation("consistency_percent", "answers")
+        overall_label = get_translation("overall", "answers")
+        table_title = get_translation("group_consistency", "answers")
+        note = get_translation(
+            "direct_issue_symmetry_consistency_note", "answers"
+        )
+
+        rows = []
+
+        for group_number in range(1, 5):
+            percentage = consistency_data.get(
+                f"group_{group_number}", 0.0
+            )
+
+            css_class = (
+                "consistency-high"
+                if percentage == 100
+                else "consistency-low"
+            )
+
+            icon = "✓" if percentage == 100 else "✗"
+
+            rows.append(
+                f"""
+                <tr data-group="{group_number}">
+                    <td>{group_label} {group_number}</td>
+                    <td class="{css_class}"
+                        data-percentage="{percentage}">
+                        <span class="consistency-icon">{icon}</span>
+                        {percentage:.0f}%
+                    </td>
+                </tr>
+                """
+            )
+
+        overall = consistency_data.get("overall", 0.0)
+        consistent_count = int(
+            consistency_data.get("consistent_groups", 0)
+        )
+        groups_with_data = int(
+            consistency_data.get("groups_with_data", 0)
+        )
+
+        table_html = f"""
+        <div class="cyclic-shift-consistency-container
+                    direct-issue-symmetry-consistency-container">
+
+            <h4 class="consistency-table-title">{table_title}</h4>
+
+            <div class="consistency-table-wrapper">
+                <table class="consistency-table">
+                    <thead>
+                        <tr>
+                            <th>{group_label}</th>
+                            <th>{consistency_label}</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {''.join(rows)}
+
+                        <tr class="overall-consistency">
+                            <td>{overall_label}</td>
+                            <td data-percentage="{overall}">
+                                {consistent_count}/{groups_with_data}
+                                {get_translation('groups', 'answers')}
+                                ({overall:.0f}%)
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="consistency-legend">
+                <small class="consistency-note">{note}</small>
+            </div>
+
+        </div>
+        """
+
+        return table_html
+
+    except Exception as e:
+        logger.error(
+            "Error generating direct Issue Symmetry table: %s", e
+        )
+        return ""
 
 def _generate_linear_symmetry_consistency_table(choices: List[Dict]) -> str:
     """
